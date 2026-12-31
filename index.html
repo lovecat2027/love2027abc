@@ -1,0 +1,38 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>新年快乐</title><style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{width:100%;height:100%;overflow:hidden;background:radial-gradient(circle at 50% 120%,#521236,#2b0a1d 44%,#10030b);font-family:-apple-system,"PingFang SC",sans-serif}
+canvas{position:fixed;top:0;left:0;width:100%;height:100%}
+#w{position:fixed;top:0;left:0;width:100%;height:100%;overflow:hidden;pointer-events:none}
+.t{position:absolute;white-space:nowrap;font-weight:800;color:#ffe0ee;text-shadow:0 0 8px #ff69b4,0 0 22px #ff1493}
+#e{position:fixed;top:0;left:0;width:100%;height:100%;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(16,3,11,.7)}
+#e h1{font-size:20px;color:#ffb8d4;letter-spacing:2px;margin-bottom:20px}
+#b{padding:14px 44px;border-radius:99px;border:1px solid #ff9bcb;color:#fff;font-size:17px;letter-spacing:3px;background:linear-gradient(135deg,rgba(255,105,180,.3),rgba(255,20,147,.16));box-shadow:0 0 26px #ff1493}
+</style></head><body>
+<canvas id="s"></canvas><canvas id="h"></canvas><div id="w"></div>
+<div id="e"><h1>点一下，收下这份心意</h1><div id="b">开 启</div></div>
+<audio id="m" loop></audio><script>
+var WORDS=['I love you','新年快乐','跨年快乐','羊年快乐','2027快乐','万事顺遂','平安喜乐','岁岁欢愉','心想事成','好运连连','爱你哟','一起跨年','Happy New Year','暴富','健康常在'];
+var W=innerWidth,H=innerHeight,DPR=Math.min(devicePixelRatio||1,2),run=0,hl=[],sl=[],actx;
+var s=document.getElementById('s').getContext('2d'),h=document.getElementById('h').getContext('2d');
+var COL=['#ff6fae','#ff9ecb','#ff3d8b','#ffc2dd','#ff85b8'];
+function size(){[s.canvas,h.canvas].forEach(function(c){c.width=W*DPR;c.height=H*DPR;c.style.width=W+'px';c.style.height=H+'px';});s.setTransform(DPR,0,0,DPR,0,0);h.setTransform(DPR,0,0,DPR,0,0);sl=[];for(var i=0;i<60;i++)sl.push({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.4+.3,a:Math.random()*6.28});}
+size();onresize=size;
+function heart(c,x,y,z,r,al,co){var k=z/16;c.save();c.translate(x,y);c.rotate(r);c.globalAlpha=al;c.fillStyle=co;c.beginPath();c.moveTo(0,-3*k);c.bezierCurveTo(0,-6*k,-8*k,-6*k,-8*k,0);c.bezierCurveTo(-8*k,6*k,0,9*k,0,12*k);c.bezierCurveTo(0,9*k,8*k,6*k,8*k,0);c.bezierCurveTo(8*k,-6*k,0,-6*k,0,-3*k);c.fill();c.restore();}
+function nh(){return{x:Math.random()*W,y:H+40,z:8+Math.random()*20,vy:-(.3+Math.random()*.9),vx:(Math.random()-.5)*.3,r:(Math.random()-.5)*.8,vr:(Math.random()-.5)*.013,sw:Math.random()*6.28,sws:.007+Math.random()*.018,al:.3+Math.random()*.5,co:COL[(Math.random()*COL.length)|0]};}
+function loop(){if(!run)return;h.clearRect(0,0,W,H);s.clearRect(0,0,W,H);
+for(var i=0;i<sl.length;i++){var t=sl[i];t.a+=.01;s.globalAlpha=.3+.7*Math.abs(Math.sin(t.a));s.fillStyle='#ffd9ea';s.beginPath();s.arc(t.x,t.y,t.r,0,6.28);s.fill();}s.globalAlpha=1;
+while(hl.length<50)hl.push(nh());
+for(var j=hl.length-1;j>=0;j--){var p=hl[j];p.sw+=p.sws;p.x+=(p.vx+Math.sin(p.sw)*.4);p.y+=p.vy;p.r+=p.vr;if(p.y<-60){hl.splice(j,1);continue;}heart(h,p.x,p.y,p.z,p.r,p.al,p.co);}
+requestAnimationFrame(loop);}
+function word(pop){var e=document.createElement('div');e.className='t';e.textContent=WORDS[(Math.random()*WORDS.length)|0];var f=14+Math.random()*15;e.style.fontSize=f+'px';e.style.left=(Math.random()*Math.max(4,W-e.textContent.length*f*.66))+'px';e.style.top=(H*.07+Math.random()*H*.78)+'px';e.style.animation=(pop?'pop 4.2s':'fly '+(6+Math.random()*4)+'s')+' forwards';document.getElementById('w').appendChild(e);setTimeout(function(){e.remove();},pop?4300:11000);}
+var st=document.createElement('style');st.textContent='@keyframes pop{0%{transform:scale(.2);opacity:0}12%{transform:scale(1.14);opacity:1}22%{transform:scale(1)}76%{opacity:1}100%{transform:scale(.93) translateY(-28px);opacity:0}}@keyframes fly{0%{transform:translateY(0);opacity:0}14%{opacity:1}100%{transform:translateY(-48vh) scale(.84);opacity:0}}';document.head.appendChild(st);
+var F={1:261.63,2:293.66,3:329.63,4:349.23,5:392,6:440,7:493.88,8:523.25};
+function tone(f,t,d,v){var o=actx.createOscillator(),g=actx.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+.035);g.gain.exponentialRampToValueAtTime(.0001,t+d*.96);o.connect(g);g.connect(actx.destination);o.start(t);o.stop(t+d);}
+function melody(){var seq=[5,5,5,3,5,5,5,3,5,5,3,2,1,2,3,2,1],t=actx.currentTime+.05;for(var i=0;i<seq.length;i++){tone(F[seq[i]],t,.35*.94,.08);t+=.35;}return t;}
+function go(){if(run)return;run=1;document.getElementById('e').style.display='none';try{actx=new(AudioContext||webkitAudioContext)();(function r(){var n=melody()+.4;setTimeout(r,Math.max(400,(n-actx.currentTime-1)*1000));})();}catch(e){}
+var n=0;(function b(){word(1);n++;if(n<24)setTimeout(b,140);})();setTimeout(function(){setInterval(function(){word(0);},600);},5200);loop();}
+document.getElementById('b').onclick=go;document.getElementById('e').onclick=go;
+document.onclick=function(e){if(!run)return;for(var i=0;i<8;i++){var p=nh();p.x=e.clientX+(Math.random()-.5)*40;p.y=e.clientY+(Math.random()-.5)*40;p.z=10+Math.random()*14;p.vy=-(.7+Math.random()*1.2);p.al=.9;hl.push(p);}};
+</script></body></html>
